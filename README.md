@@ -122,6 +122,6 @@ Tecnologias: React Native, Expo, JavaScript, React Navigation (Stack), Context A
 
 Marco Gramari — 4º info 1 - AQ3020622.
 
-**Onde usei IA:** usei o Claude (Anthropic) como assistente para planejar a arquitetura, componentes e contexto, e para escrever este README a partir da sessão de Autor porque fiquei com preguiça; eu criei os arquivos, passei o dia todo trabalhando nos códigos (com ajudinha do Copilot porque ninguém é de ferro, rs) corrigi erros de execução (pontuei em comentários por todo o projeto), testei no Expo Go, criei e commitei no repositório do GitHub e criei o projeto no firebase.
+**Onde usei IA:** usei o Claude (Anthropic) como assistente para planejar a arquitetura, componentes e contexto, e para escrever este README porque fiquei com preguiça. A partir da sessão de Autor sou eu escrevendo; eu criei os arquivos, passei o dia todo trabalhando nos códigos (com ajudinha do Copilot porque ninguém é de ferro, rs) corrigi erros de execução (pontuei em comentários por todo o projeto), testei no Expo Go, criei e commitei no repositório do GitHub e criei o projeto no firebase.
 
 *O projeto foi iniciado em 30/11/2026, na véspera da entrega, estive extremamente ocupado e com diversos probleas pessoais ao longo do bimestre e por um milagre arrumei tempo pra fazer o projeto completo hoje; por isso os commits do histórico se concentram em dois dias.*
