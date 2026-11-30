@@ -1,67 +1,66 @@
+import { useEffect } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import ExpenseCard from '../components/ExpenseCard';
+import Loading from '../components/Loading';
+import ErrorMessage from '../components/ErrorMessage';
 import { formatCurrency } from '../utils/formatCurrency';
-
-// ATENÇÃO: DADOS TEMPORÁRIOS (ainda da Etapa 2).
-// Servem apenas para testar a interface. NÃO são persistentes e NÃO vêm do Firebase.
-// Serão removidos quando o Context e o Firebase forem integrados.
-const DESPESAS_TEMPORARIAS = [
-  {
-    id: '1',
-    nome: 'Almoço',
-    valor: 35.5,
-    categoria: 'Alimentação',
-    descricao: 'Almoço no restaurante',
-    data: '2026-11-30',
-  },
-  {
-    id: '2',
-    nome: 'Ônibus',
-    valor: 12,
-    categoria: 'Transporte',
-    descricao: 'Ida e volta para o IFSP',
-    data: '2026-11-30',
-  },
-  {
-    id: '3',
-    nome: 'Cinema',
-    valor: 28.9,
-    categoria: 'Lazer',
-    descricao: '',
-    data: '2026-11-29',
-  },
-];
+import { useExpenses } from '../context/ExpenseContext';
 
 export default function HomeScreen({ navigation }) {
-  const despesas = DESPESAS_TEMPORARIAS;
+  const { despesas, carregando, erroCarregamento, carregarDespesas, sucesso, limparSucesso } =
+    useExpenses();
+
   const total = despesas.reduce((soma, despesa) => soma + despesa.valor, 0);
+
+  // A mensagem de sucesso some sozinha depois de 3 segundos
+  useEffect(() => {
+    if (!sucesso) {
+      return;
+    }
+    const temporizador = setTimeout(limparSucesso, 3000);
+    return () => clearTimeout(temporizador);
+  }, [sucesso]);
 
   return (
     <View style={styles.container}>
-      <View style={styles.resumo}>
-        <Text style={styles.resumoRotulo}>Total de despesas</Text>
-        <Text style={styles.resumoTotal}>{formatCurrency(total)}</Text>
-        <Text style={styles.resumoQuantidade}>
-          {despesas.length} {despesas.length === 1 ? 'registro' : 'registros'}
-        </Text>
-      </View>
+      {sucesso ? (
+        <View style={styles.sucesso}>
+          <Text style={styles.sucessoTexto}>{sucesso}</Text>
+        </View>
+      ) : null}
 
-      <Text style={styles.secao}>Despesas recentes</Text>
+      {carregando ? (
+        <Loading mensagem="Carregando despesas..." />
+      ) : erroCarregamento ? (
+        <ErrorMessage mensagem={erroCarregamento} onTentarNovamente={carregarDespesas} />
+      ) : (
+        <>
+          <View style={styles.resumo}>
+            <Text style={styles.resumoRotulo}>Total de despesas</Text>
+            <Text style={styles.resumoTotal}>{formatCurrency(total)}</Text>
+            <Text style={styles.resumoQuantidade}>
+              {despesas.length} {despesas.length === 1 ? 'registro' : 'registros'}
+            </Text>
+          </View>
 
-      <FlatList
-        data={despesas}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <ExpenseCard
-            despesa={item}
-            onPress={() => navigation.navigate('Detalhes', { despesa: item })}
+          <Text style={styles.secao}>Despesas recentes</Text>
+
+          <FlatList
+            data={despesas}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <ExpenseCard
+                despesa={item}
+                onPress={() => navigation.navigate('Detalhes', { despesa: item })}
+              />
+            )}
+            contentContainerStyle={styles.lista}
+            ListEmptyComponent={
+              <Text style={styles.vazio}>Nenhuma despesa cadastrada ainda.</Text>
+            }
           />
-        )}
-        contentContainerStyle={styles.lista}
-        ListEmptyComponent={
-          <Text style={styles.vazio}>Nenhuma despesa cadastrada ainda.</Text>
-        }
-      />
+        </>
+      )}
 
       <TouchableOpacity
         style={styles.botao}
@@ -77,6 +76,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
+  },
+  sucesso: {
+    backgroundColor: '#E3F4E8',
+    borderWidth: 1,
+    borderColor: '#1B5E3B',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
+  sucessoTexto: {
+    color: '#1B5E3B',
+    fontWeight: '600',
+    textAlign: 'center',
   },
   resumo: {
     backgroundColor: '#1B5E3B',

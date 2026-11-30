@@ -1,14 +1,26 @@
+import { useEffect } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import ErrorMessage from '../components/ErrorMessage';
 import { formatCurrency } from '../utils/formatCurrency';
+import { useExpenses } from '../context/ExpenseContext';
 
 // Converte "2026-11-30" em "30/11/2026"
 function formatarData(dataIso) {
+  if (!dataIso) {
+    return '-';
+  }
   const [ano, mes, dia] = dataIso.split('-');
   return `${dia}/${mes}/${ano}`;
 }
 
 export default function ExpenseDetailsScreen({ route, navigation }) {
+  const { excluirDespesa, excluindo, erroExclusao, limparErroExclusao } = useExpenses();
   const despesa = route.params?.despesa;
+
+  // Ao abrir a tela, apaga qualquer erro de uma tentativa anterior
+  useEffect(() => {
+    limparErroExclusao();
+  }, []);
 
   if (!despesa) {
     return (
@@ -24,11 +36,11 @@ export default function ExpenseDetailsScreen({ route, navigation }) {
       {
         text: 'Excluir',
         style: 'destructive',
-        onPress: () => {
-          // Ainda não exclui de verdade. Isso entra nas Etapas 4 e 5.
-          Alert.alert('Exclusão simulada', 'A exclusão ainda não é real. Nada foi apagado.', [
-            { text: 'OK', onPress: () => navigation.goBack() },
-          ]);
+        onPress: async () => {
+          const deuCerto = await excluirDespesa(despesa.id);
+          if (deuCerto) {
+            navigation.goBack(); // a Home mostra a mensagem de sucesso
+          }
         },
       },
     ]);
@@ -50,8 +62,16 @@ export default function ExpenseDetailsScreen({ route, navigation }) {
         <Text style={styles.texto}>{formatarData(despesa.data)}</Text>
       </View>
 
-      <TouchableOpacity style={styles.botaoExcluir} onPress={handleExcluir}>
-        <Text style={styles.botaoExcluirTexto}>Excluir despesa</Text>
+      {erroExclusao ? <ErrorMessage mensagem={erroExclusao} /> : null}
+
+      <TouchableOpacity
+        style={[styles.botaoExcluir, excluindo && styles.botaoDesativado]}
+        onPress={handleExcluir}
+        disabled={excluindo}
+      >
+        <Text style={styles.botaoExcluirTexto}>
+          {excluindo ? 'Excluindo...' : 'Excluir despesa'}
+        </Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -111,6 +131,9 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
     marginTop: 24,
+  },
+  botaoDesativado: {
+    opacity: 0.6,
   },
   botaoExcluirTexto: {
     color: '#C0392B',

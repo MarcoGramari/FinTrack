@@ -1,0 +1,1 @@
+export const FIREBASE_URL = 'https://fintrack-10042-default-rtdb.firebaseio.com';
