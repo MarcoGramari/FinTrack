@@ -1,10 +1,7 @@
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { formatCurrency } from '../utils/formatCurrency';
 
-// Formatações provisórias. Serão substituídas por formatCurrency.js na Etapa 3.
-function formatarValor(valor) {
-  return 'R$ ' + valor.toFixed(2).replace('.', ',');
-}
-
+// Converte "2026-11-30" em "30/11/2026"
 function formatarData(dataIso) {
   const [ano, mes, dia] = dataIso.split('-');
   return `${dia}/${mes}/${ano}`;
@@ -28,8 +25,8 @@ export default function ExpenseDetailsScreen({ route, navigation }) {
         text: 'Excluir',
         style: 'destructive',
         onPress: () => {
-          // Etapa 2: ainda não exclui de verdade. Isso entra nas Etapas 4 e 5.
-          Alert.alert('Etapa 2', 'A exclusão ainda não é real. Nada foi apagado.', [
+          // Ainda não exclui de verdade. Isso entra nas Etapas 4 e 5.
+          Alert.alert('Exclusão simulada', 'A exclusão ainda não é real. Nada foi apagado.', [
             { text: 'OK', onPress: () => navigation.goBack() },
           ]);
         },
@@ -41,7 +38,7 @@ export default function ExpenseDetailsScreen({ route, navigation }) {
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
       <View style={styles.card}>
         <Text style={styles.nome}>{despesa.nome}</Text>
-        <Text style={styles.valor}>{formatarValor(despesa.valor)}</Text>
+        <Text style={styles.valor}>{formatCurrency(despesa.valor)}</Text>
 
         <Text style={styles.rotulo}>Categoria</Text>
         <Text style={styles.texto}>{despesa.categoria}</Text>

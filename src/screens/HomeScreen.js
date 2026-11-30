@@ -1,6 +1,8 @@
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import ExpenseCard from '../components/ExpenseCard';
+import { formatCurrency } from '../utils/formatCurrency';
 
-// ATENÇÃO: DADOS TEMPORÁRIOS (Etapa 2).
+// ATENÇÃO: DADOS TEMPORÁRIOS (ainda da Etapa 2).
 // Servem apenas para testar a interface. NÃO são persistentes e NÃO vêm do Firebase.
 // Serão removidos quando o Context e o Firebase forem integrados.
 const DESPESAS_TEMPORARIAS = [
@@ -30,35 +32,15 @@ const DESPESAS_TEMPORARIAS = [
   },
 ];
 
-// Formatação provisória. Será substituída por formatCurrency.js na Etapa 3.
-function formatarValor(valor) {
-  return 'R$ ' + valor.toFixed(2).replace('.', ',');
-}
-
 export default function HomeScreen({ navigation }) {
   const despesas = DESPESAS_TEMPORARIAS;
   const total = despesas.reduce((soma, despesa) => soma + despesa.valor, 0);
-
-  function renderDespesa({ item }) {
-    return (
-      <TouchableOpacity
-        style={styles.card}
-        onPress={() => navigation.navigate('Detalhes', { despesa: item })}
-      >
-        <View style={styles.cardInfo}>
-          <Text style={styles.cardNome}>{item.nome}</Text>
-          <Text style={styles.cardCategoria}>{item.categoria}</Text>
-        </View>
-        <Text style={styles.cardValor}>{formatarValor(item.valor)}</Text>
-      </TouchableOpacity>
-    );
-  }
 
   return (
     <View style={styles.container}>
       <View style={styles.resumo}>
         <Text style={styles.resumoRotulo}>Total de despesas</Text>
-        <Text style={styles.resumoTotal}>{formatarValor(total)}</Text>
+        <Text style={styles.resumoTotal}>{formatCurrency(total)}</Text>
         <Text style={styles.resumoQuantidade}>
           {despesas.length} {despesas.length === 1 ? 'registro' : 'registros'}
         </Text>
@@ -69,7 +51,12 @@ export default function HomeScreen({ navigation }) {
       <FlatList
         data={despesas}
         keyExtractor={(item) => item.id}
-        renderItem={renderDespesa}
+        renderItem={({ item }) => (
+          <ExpenseCard
+            despesa={item}
+            onPress={() => navigation.navigate('Detalhes', { despesa: item })}
+          />
+        )}
         contentContainerStyle={styles.lista}
         ListEmptyComponent={
           <Text style={styles.vazio}>Nenhuma despesa cadastrada ainda.</Text>
@@ -119,35 +106,6 @@ const styles = StyleSheet.create({
   },
   lista: {
     paddingBottom: 16,
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#DCE6DF',
-    padding: 14,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  cardInfo: {
-    flex: 1,
-  },
-  cardNome: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#222222',
-  },
-  cardCategoria: {
-    fontSize: 13,
-    color: '#6B7B70',
-    marginTop: 2,
-  },
-  cardValor: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1B5E3B',
   },
   vazio: {
     textAlign: 'center',
